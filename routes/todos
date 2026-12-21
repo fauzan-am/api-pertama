@@ -1,0 +1,33 @@
+const express=require("express");
+const router=express.Router();
+const db = require("../db");
+router.use(function(req, res, next){
+const auth=req.headers.authorization;
+if(!auth || !auth.startsWith("Bearer ")){return res.status(401).json({error : "login dulu"});} const token=auth.slice(7);
+const baris=db.prepare("SELECT * FROM tokens WHERE token=?").get(token);
+if(!baris){return res.status(401).json({error : "token tidak dikenal"});}
+if(baris.expires_at && baris.expires_at <Date.now()){return res.status(401).json({error : "token kadaluarsa"}); }
+req.userId=baris.user_id;
+next();
+});
+router.get("/", function(req, res){
+const todos=db.prepare("SELECT* FROM todos WHERE user_id =?").all(req.userId); res.json
+(todos); });
+
+router.post("/", function(req, res){if (!req.body || !req.body.tugas){
+       return res.status(400).json({error:"tugas wajib diisi"}); }
+          const hasil=db.prepare("INSERT INTO todos(tugas, selesai, user_id)VALUES(?, 0, ?)").
+          run(req.body.tugas, req.userId); 
+        const tugasbaru=db.prepare("SELECT*FROM todos WHERE id=?"). get(hasil.lastInsertRowid);
+       res.json(tugasbaru); });
+router.delete("/:id", function(req, res){
+   const id=Number(req.params.id);
+    db.prepare("DELETE FROM todos WHERE id =? AND user_id=?").run(id, req.userId);
+   res.json({hapus:id}); });
+router.put("/:id", function(req, res){
+    const id = Number(req.params.id);
+     const selesai = req.body.selesai ? 1 : 0; 
+     db.prepare("UPDATE todos SET selesai =? WHERE id=? AND user_id=?").run(selesai, id, req.userId);
+     const tugas=db.prepare("SELECT*FROM todos WHERE id=? AND user_id=?").get(id, req.userId);
+    res.json(tugas); });
+module.exports=router;

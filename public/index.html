@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplikasi Pertamaku — Daftar &amp; Masuk</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#111827; color:#f9fafb;
+         display:flex; justify-content:center; padding:24px; margin:0; }
+  main { width:100%; max-width:380px; }
+  h1 { font-size:22px; }
+  .kartu { background:#1f2937; border-radius:14px; padding:18px; margin:16px 0; }
+  label { display:block; margin:12px 0 4px; font-size:14px; }
+  input { width:100%; box-sizing:border-box; padding:11px; border-radius:9px;
+          border:1px solid #4b5563; background:#111827; color:#f9fafb; }
+  button { width:100%; margin-top:16px; padding:12px; border:0; border-radius:9px;
+           background:#f59e0b; color:#111827; font-weight:700; font-size:16px; }
+  #hasil { white-space:pre-wrap; word-break:break-word; background:#030712;
+           border-radius:9px; padding:12px; min-height:44px; font-size:14px; }
+  .kecil { color:#d1d5db; font-size:13px; line-height:1.5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Aplikasi Pertamaku</h1>
+  <p class="kecil">Ini tampilan depannya (mukanya). Yang mikir di belakang tetap
+  backend buatan kamu di <b>localhost:3000</b>.</p>
+
+  <section class="kartu">
+    <h2>Daftar</h2>
+    <label for="email-daftar">Email</label>
+    <input id="email-daftar" type="email" placeholder="kamu@test.com">
+    <label for="password-daftar">Password</label>
+    <input id="password-daftar" type="password" placeholder="password kamu">
+    <button id="tombol-daftar" type="button">Daftar</button>
+  </section>
+
+  <section class="kartu">
+    <h2>Masuk</h2>
+    <label for="email-masuk">Email</label>
+    <input id="email-masuk" type="email" placeholder="kamu@test.com">
+    <label for="password-masuk">Password</label>
+    <input id="password-masuk" type="password" placeholder="password kamu">
+    <button id="tombol-masuk" type="button">Masuk</button>
+    <p class="kecil">Tombol Masuk baru nyambung sesudah route login selesai
+    dibuat di sesi belajar. Sebelum itu, server akan menjawab tidak ketemu —
+    itu normal, bukan rusak.</p>
+  </section>
+
+  <h2>Jawaban server</h2>
+  <div id="hasil">Belum ada. Coba daftar dulu.</div>
+</main>
+<script>
+  const hasil = document.getElementById("hasil");
+
+  async function kirim(alamat, email, password) {
+    hasil.textContent = "Mengirim ke server...";
+    try {
+      const jawaban = await fetch(alamat, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, password: password })
+      });
+      const data = await jawaban.json();
+      hasil.textContent = "Server menjawab (" + jawaban.status + "):\n" +
+        JSON.stringify(data, null, 2);
+    } catch (error) {
+      hasil.textContent = "Tidak nyambung ke server. Cek dulu: server backend " +
+        "sudah nyala belum (node index.js), dan halaman ini dibuka dari " +
+        "localhost:3000, bukan dari file langsung.";
+    }
+  }
+
+  document.getElementById("tombol-daftar").addEventListener("click", function () {
+    kirim("/auth/register",
+      document.getElementById("email-daftar").value,
+      document.getElementById("password-daftar").value);
+  });
+
+  document.getElementById("tombol-masuk").addEventListener("click", function () {
+    kirim("/auth/login",
+      document.getElementById("email-masuk").value,
+      document.getElementById("password-masuk").value);
+  });
+</script>
+</body>
+</html>
